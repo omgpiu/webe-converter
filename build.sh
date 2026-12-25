@@ -1,6 +1,7 @@
 #!/bin/bash
 # Сборка .app: ./build.sh            → dist/WebP Конвертер.app
 #              ./build.sh install    → ещё и копирует в /Applications
+#              ./build.sh dmg        → dist/WebP Конвертер.dmg и открывает его (как `pnpm ship`)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -34,4 +35,16 @@ if [[ "${1:-}" == "install" ]]; then
   rm -rf "/Applications/$APP_NAME.app"
   cp -R "$APP" /Applications/
   echo "Установлено в /Applications/$APP_NAME.app"
+fi
+
+if [[ "${1:-}" == "dmg" ]]; then
+  DMG="dist/$APP_NAME.dmg"
+  STAGE="$(mktemp -d)"
+  cp -R "$APP" "$STAGE/"
+  ln -s /Applications "$STAGE/Applications"
+  rm -f "$DMG"
+  hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
+  rm -rf "$STAGE"
+  echo "Собрано: $DMG ($(du -sh "$DMG" | cut -f1))"
+  open "$DMG"
 fi

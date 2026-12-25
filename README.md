@@ -22,6 +22,7 @@
 brew install webp
 ./build.sh           # → dist/WebP Конвертер.app
 ./build.sh install   # собрать и поставить в /Applications
+./build.sh dmg       # собрать .dmg и открыть его (как `pnpm ship`)
 ```
 
 libwebp линкуется статически, так что готовое приложение от Homebrew не зависит.
